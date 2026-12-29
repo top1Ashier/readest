@@ -61,14 +61,19 @@ jobs:
         run: |
           set -euo pipefail
           bundle=target/aarch64-apple-darwin/release/bundle
-          app="$bundle/macos/Readest Community.app"
-          test -d "$app"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/readest"
-          codesign --verify --deep --strict "$app"
           for dmg in "$bundle"/dmg/*.dmg; do
             test -f "$dmg"
             hdiutil verify "$dmg"
             shasum -a 256 "$dmg"
+            (
+              mount="$(mktemp -d "$RUNNER_TEMP/readest-dmg.XXXXXX")"
+              hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount"
+              trap 'hdiutil detach "$mount" && rmdir "$mount"' EXIT
+              app="$mount/Readest Community.app"
+              test -d "$app"
+              lipo -verify_arch arm64 "$app/Contents/MacOS/readest"
+              codesign --verify --deep --strict "$app"
+            )
           done
 
       - name: Upload DMG
