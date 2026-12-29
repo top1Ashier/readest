@@ -1,0 +1,82 @@
+name: Community macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/community-edition'
+      - 'sync/community-*'
+    paths:
+      - '.github/workflows/community-macos-dmg.yml'
+    tags:
+      - 'community-macos-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  macos-dmg:
+    # Do not use the official app's bundle ID or publish an upstream release.
+    if: github.repository == 'top1Ashier/readest' && github.ref_name != 'main'
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          key: community-macos-arm64
+
+      - name: Install project dependencies
+        run: |
+          pnpm install --frozen-lockfile --prefer-offline
+          pnpm --filter @readest/readest-app setup-vendors
+
+      - name: Build ad-hoc-signed DMG
+        working-directory: apps/readest-app
+        env:
+          CI: true
+          NODE_OPTIONS: --max-old-space-size=8192
+          APPLE_SIGNING_IDENTITY: '-'
+        run: pnpm tauri build --target aarch64-apple-darwin --bundles dmg --ci --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Verify macOS bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle=target/aarch64-apple-darwin/release/bundle
+          app="$bundle/macos/Readest Community.app"
+          test -d "$app"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/readest"
+          codesign --verify --deep --strict "$app"
+          for dmg in "$bundle"/dmg/*.dmg; do
+            test -f "$dmg"
+            hdiutil verify "$dmg"
+            shasum -a 256 "$dmg"
+          done
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: readest-community-macos-arm64
+          path: target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14

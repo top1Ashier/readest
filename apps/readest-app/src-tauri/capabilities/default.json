@@ -261,8 +261,6 @@
     "allow-set-web-browser-status",
     "allow-extract-web-browser-archive",
     "allow-spawn-fresh-browser",
-    "allow-verify-update-signature",
-    "allow-install-nightly-update",
     "allow-localsend-start",
     "allow-localsend-stop",
     "allow-localsend-get-status",
