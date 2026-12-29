@@ -1,3 +1,4 @@
+import { OFFICIAL_CLOUD_ENABLED } from '@/services/community';
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useEnv } from '@/context/EnvContext';
@@ -33,7 +34,7 @@ const AIServices: React.FC<{ parentLabel: string; onBack: () => void }> = ({
   const { envConfig } = useEnv();
   const { token, user } = useAuth();
   const allowed = isCustomTranslatorAllowed(token);
-  const hasCloud = !isSelfHosted();
+  const hasCloud = OFFICIAL_CLOUD_ENABLED && !isSelfHosted();
   const [editing, setEditing] = useState<Editing>(undefined);
   const services = useCustomTranslatorStore((s) => s.translators).filter(
     (t) => allowed && !t.deletedAt && t.type !== 'deepl',

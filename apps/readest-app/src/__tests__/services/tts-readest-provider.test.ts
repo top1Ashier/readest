@@ -823,3 +823,10 @@ describe('download jobs', () => {
     expect(asked).toHaveLength(1);
   });
 });
+
+// Exercise upstream entitlement and provider behavior separately from Community defaults.
+vi.mock('@/services/community', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/community')>()),
+  COMMUNITY_EDITION: false,
+  OFFICIAL_CLOUD_ENABLED: true,
+}));

@@ -1,4 +1,5 @@
 import type { TTSWordBoundary } from '@/libs/edgeTTS';
+import { OFFICIAL_CLOUD_ENABLED } from '@/services/community';
 import { getReadestVoiceAPIBaseUrl } from '@/services/environment';
 import { getAccessToken, getSubscriptionPlan, isVoiceTierInPlan } from '@/utils/access';
 import { fetchWithAuth } from '@/utils/fetch';
@@ -126,6 +127,7 @@ export const fetchReadestVoicePreview = async (
   req: { text: string; voice: string; lang: string },
   signal: AbortSignal,
 ): Promise<ArrayBuffer> => {
+  if (!OFFICIAL_CLOUD_ENABLED) throw new Error('Readest Voice is disabled');
   previewClientId ??= crypto.randomUUID();
   const res = await fetchWithAuth(`${getReadestVoiceAPIBaseUrl()}/tts/readest/stream`, {
     method: 'POST',
@@ -203,6 +205,7 @@ export class ReadestVoiceProvider implements SpeechProvider {
 
   // BufferedTTSClient calls getAllVoices before init: both share one request.
   getAllVoices(): Promise<TTSVoice[]> {
+    if (!OFFICIAL_CLOUD_ENABLED) return Promise.resolve([]);
     this.#voices ??= this.#fetchVoices();
     return this.#voices;
   }
@@ -210,6 +213,7 @@ export class ReadestVoiceProvider implements SpeechProvider {
   // Available to every reader, on any plan: a voice the plan lacks is listed
   // disabled and gated only when it is picked or played.
   async init(): Promise<boolean> {
+    if (!OFFICIAL_CLOUD_ENABLED) return false;
     // A new session (or day) may have fresh quota.
     this.#quotaExhaustedAt = 0;
     this.#voices = null; // the next listing asks again (plan or catalog may change)
@@ -224,7 +228,7 @@ export class ReadestVoiceProvider implements SpeechProvider {
 
   // Boots a worker when the voice picker opens; once per provider.
   warmup(): void {
-    if (this.#warmupFired) return;
+    if (!OFFICIAL_CLOUD_ENABLED || this.#warmupFired) return;
     this.#warmupFired = true;
     fetchWithAuth(`${getReadestVoiceAPIBaseUrl()}/tts/readest`, {
       method: 'POST',
@@ -238,6 +242,9 @@ export class ReadestVoiceProvider implements SpeechProvider {
     signal: AbortSignal,
     options?: PrefetchOptions,
   ): Promise<SpeechSynthesisResult> {
+    if (!OFFICIAL_CLOUD_ENABLED) {
+      return Promise.reject(new SpeechSynthesisPermanentError('Readest Voice is disabled'));
+    }
     if (this.#quotaExhausted()) {
       this.#noticeQuota();
       return Promise.reject(new SpeechSynthesisFatalError(DAILY_QUOTA_EXCEEDED));
@@ -279,7 +286,7 @@ export class ReadestVoiceProvider implements SpeechProvider {
     signal: AbortSignal,
     options?: PrefetchOptions,
   ): void {
-    if (this.#quotaExhausted() || signal.aborted) return;
+    if (!OFFICIAL_CLOUD_ENABLED || this.#quotaExhausted() || signal.aborted) return;
     const background = lane === 'listen' && !!options?.background;
     const onDelivered = options?.onDelivered;
     for (const req of reqs) {

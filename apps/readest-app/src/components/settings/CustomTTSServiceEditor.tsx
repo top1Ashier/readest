@@ -1,3 +1,4 @@
+import { COMMUNITY_EDITION } from '@/services/community';
 import React, { useState } from 'react';
 import { PiSpinner } from 'react-icons/pi';
 import { useEnv } from '@/context/EnvContext';
@@ -22,12 +23,15 @@ import RequestOptionsFields, { useRequestOptions } from './RequestOptions';
 import SubPageHeader from './SubPageHeader';
 
 const BASE_URL_PRESETS = [
+  ...(COMMUNITY_EDITION ? ['http://127.0.0.1:8880/v1'] : []),
   'https://api.openai.com/v1',
   'https://api.siliconflow.cn/v1',
-  'http://127.0.0.1:8880/v1',
+  ...(!COMMUNITY_EDITION ? ['http://127.0.0.1:8880/v1'] : []),
 ];
 
-const MODEL_PRESETS = ['gpt-4o-mini-tts', 'tts-1', 'tts-1-hd', 'kokoro'];
+const MODEL_PRESETS = COMMUNITY_EDITION
+  ? ['kokoro', 'gpt-4o-mini-tts', 'tts-1', 'tts-1-hd']
+  : ['gpt-4o-mini-tts', 'tts-1', 'tts-1-hd', 'kokoro'];
 
 type Draft = Omit<CustomTTSService, 'id' | 'addedAt' | 'updatedAt'>;
 

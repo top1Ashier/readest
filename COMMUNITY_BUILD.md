@@ -3,7 +3,9 @@
 This fork keeps the upstream GNU AGPL v3 license and turns the desktop/mobile
 client into a local-first community build. Readest accounts, Readest Cloud,
 payments, telemetry, and the official updater are disabled. Third-party sync
-providers and TTS plan gates are available without a Readest subscription.
+providers, user-configured AI/TTS, offline Audiobookshelf, Anki and trusted
+Nearby BookDrop pairing work without a Readest subscription. Official Readest
+Cloud AI and Readest Voice stay disabled.
 
 ## License and distribution
 
@@ -17,6 +19,27 @@ The code license does not grant trademark rights. For public distribution,
 replace upstream branding and artwork and make it clear that the build is not
 an official Readest release. This document is a technical assessment, not legal
 advice.
+
+## Self-hosted AI and TTS
+
+- **Settings → Integrations → AI Services:** add an OpenAI-compatible service,
+  such as Ollama at `http://127.0.0.1:11434/v1` or a vLLM host at
+  `http://<server>:8000/v1`. Set the exact served model ID and optional API key.
+  For a remote DGX Spark, replace localhost with its reachable LAN or VPN IP.
+  Select the service in Language for translation and in Dictionaries for
+  Context Dictionary or X-Ray. Vocabulary hints and speaker analysis use the
+  configured LLM too. The API must support chat completions and the relevant
+  streaming/JSON behavior.
+- **Settings → Read Aloud → Custom TTS Services:** specify the speech server
+  base URL, optional key, model and voice list, e.g. Kokoro at
+  `http://<server>:8880/v1`. Requires OpenAI-compatible `/audio/speech`;
+  `/audio/voices` is optional when voices are configured manually.
+- The desktop app uses native HTTP; plain web deployments require the
+  endpoint to permit CORS. HTTP is only appropriate on a trusted private
+  network; use HTTPS or a secured VPN for remote traffic.
+- No official account, credential, subscription, or cloud credit is required.
+  Requests still incur the costs and rate limits of the operator's own server.
+  Only send book passages to endpoints you trust.
 
 ## Local setup
 

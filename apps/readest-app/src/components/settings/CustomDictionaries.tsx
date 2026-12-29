@@ -1,3 +1,4 @@
+import { OFFICIAL_CLOUD_ENABLED } from '@/services/community';
 import clsx from 'clsx';
 import React, { useEffect, useState } from 'react';
 import { MdAdd, MdDelete, MdDragIndicator, MdEdit, MdInfoOutline } from 'react-icons/md';
@@ -495,7 +496,7 @@ const CustomDictionaries: React.FC<CustomDictionariesProps> = ({ onBack }) => {
           disabled: !aiAvailable,
           reason: aiAvailable
             ? undefined
-            : isSelfHosted()
+            : !OFFICIAL_CLOUD_ENABLED || isSelfHosted()
               ? _('Add an OpenAI-compatible service in AI Services to use it.')
               : _('Sign in to use it.'),
         });

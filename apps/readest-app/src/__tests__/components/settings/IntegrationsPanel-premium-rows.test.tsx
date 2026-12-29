@@ -131,3 +131,14 @@ describe('IntegrationsPanel AI Services', () => {
     expect(screen.queryByRole('combobox', { name: 'Type' })).toBeNull();
   });
 });
+
+// Exercise upstream paywall routing independently of Community defaults.
+vi.mock('@/services/community', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/community')>()),
+  COMMUNITY_EDITION: false,
+  OFFICIAL_CLOUD_ENABLED: true,
+}));
+vi.mock('@/utils/access', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/access')>()),
+  isCloudSyncAllowed: () => false,
+}));

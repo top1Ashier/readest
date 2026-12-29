@@ -9,7 +9,7 @@ import {
 import { isWebAppPlatform } from '@/services/environment';
 import { getDailyUsage } from '@/services/translators/dailyUsage';
 import { getRuntimeConfig } from '@/services/runtimeConfig';
-import { OFFICIAL_ACCOUNTS_ENABLED } from '@/services/community';
+import { COMMUNITY_EDITION, OFFICIAL_ACCOUNTS_ENABLED } from '@/services/community';
 
 interface Token {
   plan: UserPlan;
@@ -121,7 +121,9 @@ export const isAbsOfflineInPlan = (plan: UserPlan, customizationPurchased: boole
 export const ABS_OFFLINE_REQUIRES_PREMIUM = true;
 
 export const isAbsOfflineAllowed = (plan: UserPlan, customizationPurchased: boolean): boolean =>
-  !ABS_OFFLINE_REQUIRES_PREMIUM || isAbsOfflineInPlan(plan, customizationPurchased);
+  COMMUNITY_EDITION ||
+  !ABS_OFFLINE_REQUIRES_PREMIUM ||
+  isAbsOfflineInPlan(plan, customizationPurchased);
 
 /**
  * Master switch for the Anki paywall: sending words to AnkiDroid, importing a
@@ -132,7 +134,9 @@ export const isAbsOfflineAllowed = (plan: UserPlan, customizationPurchased: bool
 export const ANKI_REQUIRES_PREMIUM = true;
 
 export const isAnkiAllowed = (plan: UserPlan, customizationPurchased: boolean): boolean =>
-  !ANKI_REQUIRES_PREMIUM || isCustomizationAllowed(plan, customizationPurchased);
+  COMMUNITY_EDITION ||
+  !ANKI_REQUIRES_PREMIUM ||
+  isCustomizationAllowed(plan, customizationPurchased);
 
 /**
  * Plans that include Nearby BookDrop device pairing — trusted devices whose
@@ -157,7 +161,9 @@ export const isNearbyPairingInPlan = (plan: UserPlan, customizationPurchased: bo
 export const NEARBY_PAIRING_REQUIRES_PREMIUM = true;
 
 export const isNearbyPairingAllowed = (plan: UserPlan, customizationPurchased: boolean): boolean =>
-  !NEARBY_PAIRING_REQUIRES_PREMIUM || isNearbyPairingInPlan(plan, customizationPurchased);
+  COMMUNITY_EDITION ||
+  !NEARBY_PAIRING_REQUIRES_PREMIUM ||
+  isNearbyPairingInPlan(plan, customizationPurchased);
 
 /**
  * Whether the account has bought the Full Customization unlock, as minted into
@@ -216,9 +222,10 @@ export const getDeviceLimit = (token: string): number | null =>
  * a reader window never sees a premium user as free while the plan loads.
  */
 export const isCustomTranslatorAllowed = (token: string | null | undefined): boolean =>
-  token
+  COMMUNITY_EDITION ||
+  (token
     ? isCustomizationAllowed(getUserProfilePlan(token), getCustomizationPurchased(token))
-    : isSelfHosted();
+    : isSelfHosted());
 
 /**
  * Custom TTS services (the user's own OpenAI-compatible speech endpoint) are
@@ -319,7 +326,8 @@ export const getAccessToken = async (): Promise<string | null> => {
  * outages, while {@link getAccessToken} returns null once the session expires
  * and can't refresh (#7827). It may be expired, so never send it to a server.
  */
-export const getSignedInToken = (): string | null => OFFICIAL_ACCOUNTS_ENABLED ? localStorage.getItem('token') : null;
+export const getSignedInToken = (): string | null =>
+  OFFICIAL_ACCOUNTS_ENABLED ? localStorage.getItem('token') : null;
 
 export const getUserID = async (): Promise<string | null> => {
   if (!OFFICIAL_ACCOUNTS_ENABLED) return null;

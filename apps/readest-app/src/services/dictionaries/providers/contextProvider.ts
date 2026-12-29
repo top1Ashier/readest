@@ -7,6 +7,7 @@
  * the provider is unsupported (its card hidden).
  */
 import i18n from '@/i18n/i18n';
+import { OFFICIAL_CLOUD_ENABLED } from '@/services/community';
 import { getAPIBaseUrl } from '@/services/environment';
 import {
   getAccessToken,
@@ -34,7 +35,9 @@ export const READEST_CLOUD_AI = 'readest-cloud';
  * allows them.
  */
 export const getAIServices = (token = getSignedInToken()): { id: string; name: string }[] => [
-  ...(token && !isSelfHosted() ? [{ id: READEST_CLOUD_AI, name: _('Readest Cloud AI') }] : []),
+  ...(OFFICIAL_CLOUD_ENABLED && token && !isSelfHosted()
+    ? [{ id: READEST_CLOUD_AI, name: _('Readest Cloud AI') }]
+    : []),
   ...(isCustomTranslatorAllowed(token) ? getLLMTranslators() : []),
 ];
 
@@ -87,7 +90,7 @@ export const getAITranslator = async (
   // that can't refresh (#7827): a reader's own AI may well be on their device.
   const id = getAIService(feature)?.id;
   const own = getLLMTranslators().find((t) => t.id === id);
-  if (own || isSelfHosted()) return own;
+  if (own || !OFFICIAL_CLOUD_ENABLED || isSelfHosted()) return own;
   const token = await getAccessToken();
   return token ? readestCloudAI(token, feature) : undefined;
 };

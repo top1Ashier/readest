@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import {
   NEARBY_PAIRING_REQUIRES_PREMIUM,
@@ -34,3 +34,10 @@ describe('isNearbyPairingAllowed (premium paywall)', () => {
     expect(isNearbyPairingAllowed('purchase', true)).toBe(true);
   });
 });
+
+// Exercise upstream entitlement and provider behavior separately from Community defaults.
+vi.mock('@/services/community', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/community')>()),
+  COMMUNITY_EDITION: false,
+  OFFICIAL_CLOUD_ENABLED: true,
+}));

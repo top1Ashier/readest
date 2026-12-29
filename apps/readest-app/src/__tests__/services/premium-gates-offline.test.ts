@@ -138,34 +138,26 @@ beforeEach(() => {
   }));
 });
 
-describe('premium gates of user-configured endpoints while the session cannot refresh', () => {
-  it('keeps the Context Dictionary for the signed-in premium account', async () => {
-    localStorage.setItem('token', storedToken('pro'));
-    await lookupBank();
-    expect(mocks.lookupInContext).toHaveBeenCalled();
-  });
-
-  it('keeps vocabulary AI hints for the signed-in premium account', async () => {
-    localStorage.setItem('token', storedToken('pro'));
+describe('Community user-configured endpoints', () => {
+  it('uses the configured dictionary and vocabulary AI without an account', async () => {
     expect(await canAskAIForHint()).toBe(true);
+    await lookupBank();
+    expect(mocks.lookupInContext).toHaveBeenCalledWith(
+      expect.objectContaining({ baseUrl: 'http://192.168.1.70:11434/v1', model: 'gemma3' }),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
   });
 
-  it('keeps Custom TTS for the signed-in premium account', async () => {
-    localStorage.setItem('token', storedToken('pro'));
+  it('initializes custom TTS without an account', async () => {
     expect(await customTTSReady()).toBe(true);
   });
 
-  it('keeps them closed for a free account', async () => {
-    localStorage.setItem('token', storedToken('free'));
+  it('does not use Readest Cloud AI when the local service is absent', async () => {
+    localStorage.setItem('token', storedToken('pro'));
+    useCustomTranslatorStore.setState({ translators: [], loaded: true });
     expect(await lookupBank()).toEqual({ ok: false, reason: 'unsupported' });
     expect(mocks.lookupInContext).not.toHaveBeenCalled();
-    expect(await canAskAIForHint()).toBe(false);
-    expect(await customTTSReady()).toBe(false);
-  });
-
-  it('keeps them closed once signed out', async () => {
-    expect(await lookupBank()).toEqual({ ok: false, reason: 'unsupported' });
-    expect(await canAskAIForHint()).toBe(false);
-    expect(await customTTSReady()).toBe(false);
   });
 });

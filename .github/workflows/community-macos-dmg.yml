@@ -6,8 +6,6 @@ on:
     branches:
       - 'feat/community-edition'
       - 'sync/community-*'
-    paths:
-      - '.github/workflows/community-macos-dmg.yml'
     tags:
       - 'community-macos-v*'
 

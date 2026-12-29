@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { COMMUNITY_EDITION } from '@/services/community';
 import React, { useEffect, useState } from 'react';
 import { PiSpinner, PiArrowsClockwise } from 'react-icons/pi';
 import { v4 as uuidv4 } from 'uuid';
@@ -25,12 +26,13 @@ import RequestOptionsFields, { useRequestOptions } from './RequestOptions';
 import SubPageHeader from './SubPageHeader';
 
 const BASE_URL_PRESETS = [
+  ...(COMMUNITY_EDITION ? ['http://127.0.0.1:11434/v1', 'http://127.0.0.1:8000/v1'] : []),
   'https://api.openai.com/v1',
   'https://api.deepseek.com/v1',
   'https://openrouter.ai/api/v1',
   'https://api.siliconflow.cn/v1',
   'https://generativelanguage.googleapis.com/v1beta/openai',
-  'http://127.0.0.1:11434/v1',
+  ...(!COMMUNITY_EDITION ? ['http://127.0.0.1:11434/v1', 'http://127.0.0.1:8000/v1'] : []),
   'http://127.0.0.1:1234/v1',
 ];
 

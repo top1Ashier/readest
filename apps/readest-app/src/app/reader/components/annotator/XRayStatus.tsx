@@ -1,3 +1,4 @@
+import { OFFICIAL_CLOUD_ENABLED } from '@/services/community';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { XRayMentions } from '@/services/xray/mentions';
@@ -126,7 +127,7 @@ const XRayStatus: React.FC<{ bookKey: string; word?: string }> = ({ bookKey, wor
     <div className='flex min-h-full flex-col items-center justify-center gap-4 px-4 py-3 text-center'>
       <p className='not-eink:opacity-70 text-sm'>
         {!isXRayAvailable()
-          ? isSelfHosted()
+          ? !OFFICIAL_CLOUD_ENABLED || isSelfHosted()
             ? _('Add an OpenAI-compatible service in AI Services to use it.')
             : _('Sign in to use it.')
           : !spoilerFree

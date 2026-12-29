@@ -1707,3 +1707,10 @@ describe('updateXRay', () => {
     expect(quotes).toEqual(['‘Anna, come,’ said Boris.']);
   });
 });
+
+// Exercise upstream entitlement and provider behavior separately from Community defaults.
+vi.mock('@/services/community', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/community')>()),
+  COMMUNITY_EDITION: false,
+  OFFICIAL_CLOUD_ENABLED: true,
+}));

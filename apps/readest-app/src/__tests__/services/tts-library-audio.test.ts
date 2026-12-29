@@ -217,3 +217,10 @@ test('transforms a section whose manifest type is written in another case', asyn
   const reference = await load('application/xhtml+xml');
   expect(await load('Application/XHTML+xml; charset=utf-8')).toEqual(reference);
 });
+
+// Exercise upstream entitlement and provider behavior separately from Community defaults.
+vi.mock('@/services/community', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/community')>()),
+  COMMUNITY_EDITION: false,
+  OFFICIAL_CLOUD_ENABLED: true,
+}));
